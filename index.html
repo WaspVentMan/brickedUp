@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bricked Up</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="background-color: black; width: 100vw; height: 100vh; margin: 0%; overflow: hidden;">
+    <div class="masterwindow" style="width: 512px; height: 512px; position: absolute; left: calc(50vw - 256px); top: calc(50vh - 256px); overflow: hidden;">
+        <div class="gamewindow" style="position: absolute; width: 512px; height: 512px;">
+            <div class="module" style="width: 256px; position: absolute; left: 0%;">
+                <div class="moduleScannerFlash" style="position: absolute; z-index: 10; width: 256px; height: 128px; background-image: url(img/flash.png); bottom: 1024px;"></div>
+                <div class="moduleScannerRail" style="position: absolute; z-index: 11; width: 256px; height: 512px; background-image: url(img/scannerRail.png); bottom: 512px; transition: bottom 0.25s ease-in;"></div>
+                <div class="moduleScannerReciever" style="position: absolute; z-index: 13; width: 256px; height: 64px; background-image: url(img/scannerReciever.png); bottom: -64px; transition: bottom 0.25s ease-in;"></div>
+                <div class="moduleScannerReciever2" style="position: absolute; z-index: 13; width: 256px; height: 64px; background-image: url(img/scannerReciever.png); transform: scaleY(-1); top: -64px; transition: top 0.25s ease-in;"></div>
+                <div class="moduleScanner" style="position: absolute; width: 256px; z-index: 12; height: 40px; padding-top: 472px; background-image: url(img/scanner.png); bottom: 1024px; transition: bottom 0.25s ease-in;"></div>
+                <div style="display: flex;">
+                    <div class="moduleTitleText" style="height: 56px; padding-top: 8px; width: 128px; background-image: url(img/catalyserHalf.png);"></div>
+                    <div class="runButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 56px; padding-top: 8px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="run()">RUN</div>
+                </div>
+                <div class="moduleEquipped"></div>
+                <div style="display: flex;">
+                    <div class="moduleMoneyText" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);"></div>
+                    <div class="quotaButton" onmouseenter="if(quotaFormula() <= player.quota.points){this.style.backgroundImage = `url(img/emptySlotHalf.png)`}" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="if(quotaFormula() <= player.quota.points){player.runs = 1; run()}">Quota</div>
+                </div>
+            </div>
+            <div class="rightHalfUI" style="width: 256px; position: absolute; right: 0%; height: 512px;">
+                <button onclick="document.querySelector('.inventory').style.right = '0px'">INV</button>
+                <button onclick="document.querySelector('.shop').style.right = '0px'">SHOP</button>
+            </div>
+            <div class="inventory" style="width: 256px; position: absolute; right: 0%; height: 512px;">
+                <div class="inventoryTitleText" style="height: 48px; padding-top: 16px; width: 256px; background-image: url(img/titleSlot.png);">INVEMTORY</div>
+                <div class="inventoryStorage" style="display: flex; flex-wrap: wrap;"></div>
+                <div style="display: flex;">
+                    <div class="inventoryButton2" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 256px; background-image: url(img/titleSlotHalf.png);" onclick="wallTransition(()=>{document.querySelector('.info').style.right = '0px'; document.querySelector('.mobileInteractionLayer').style.display = 'none'})">info</div>
+                    <div class="inventoryButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 256px; background-image: url(img/titleSlotHalf.png);" onclick="wallTransition(()=>{document.querySelector('.shop').style.right = '0px'; document.querySelector('.mobileInteractionLayer').style.display = 'none'})">shop</div>
+                </div>
+            </div>
+            <div class="shop" style="width: 256px; position: absolute; right: 0%; height: 512px; right: -256px;">
+                <div class="shopTitleText" style="height: 48px; padding-top: 16px; width: 256px; background-image: url(img/titleSlot.png);">sop</div>
+                <div class="shopStorage" style="display: flex; flex-wrap: wrap;"></div>
+                <div style="display: flex;">
+                    <div class="shopRerollButton" onmouseenter="if ((player.money >= rerollFormula() || player.rerolls < 3) && player.rerolls < 8){this.style.backgroundImage = `url(img/emptySlotHalf.png)`}" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 56px; padding-top: 8px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="if ((player.money >= rerollFormula() || player.rerolls < 3) && player.rerolls < 8){wallTransition(()=>{rerollShop()})}">Reroll</div>
+                    <div class="shopButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="wallTransition(()=>{this.parentElement.parentElement.style.right = `-256px`; if (mobile){document.querySelector('.mobileInteractionLayer').style.display = 'block'}})">Close</div>
+                </div>
+            </div>
+            <div class="info" style="width: 256px; position: absolute; right: 0%; height: 512px; right: -256px;">
+                <div class="infoTitleText" style="height: 48px; padding-top: 16px; width: 256px; background-image: url(img/titleSlot.png);">infp</div>
+                <div class="infoStorage" style="display: flex; flex-wrap: wrap;"></div>
+                <div style="display: flex;">
+                    <div style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/emptySlotHalf.png);"></div>
+                    <div style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/emptySlotHalf.png);"></div>
+                </div>
+                <div style="display: flex;">
+                    <div class="killButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="kill()">KILL</div>
+                    <div class="speedButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="meta.fastAnimations = !meta.fastAnimations; localStorage.setItem('BRICKEDUPMETADATA', JSON.stringify(meta)); wallTransition(()=>{renderState()})">SPEED</div>
+                </div>
+                <div style="display: flex;">
+                    <div class="infoButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="wallTransition(()=>{this.parentElement.parentElement.style.right = `-256px`; if (mobile){document.querySelector('.mobileInteractionLayer').style.display = 'block'}})">Close</div>
+                    <div class="infoRareButton" onmouseenter="this.style.backgroundImage = `url(img/emptySlotHalf.png)`" onmouseleave="this.style.backgroundImage = `url(img/titleSlotHalf.png)`" style="height: 48px; padding-top: 16px; width: 128px; background-image: url(img/titleSlotHalf.png);" onclick="wallTransition(()=>{player.infoRare = !player.infoRare; renderState()})">Close</div>
+                </div>
+            </div>
+
+            <div class="mobileInteractionLayer" style="position: absolute; z-index: 950; width: 512px; top: 64px; display: none; pointer-events: none;">
+                <div style="display: flex; flex-wrap: wrap;">
+                    <div onclick="manualDragArrow([128, 96])" class="left0 brick"></div><div onclick="manualDragArrow([320, 96])" class="right0 halfbrick"></div><div onclick="manualDragArrow([448, 96])" class="right1 halfbrick"></div>
+                    <div onclick="manualDragArrow([128,160])" class="left1 brick"></div><div onclick="manualDragArrow([320,160])" class="right2 halfbrick"></div><div onclick="manualDragArrow([448,160])" class="right3 halfbrick"></div>
+                    <div onclick="manualDragArrow([128,224])" class="left2 brick"></div><div onclick="manualDragArrow([320,224])" class="right4 halfbrick"></div><div onclick="manualDragArrow([448,224])" class="right5 halfbrick"></div>
+                    <div onclick="manualDragArrow([128,288])" class="left3 brick"></div><div onclick="manualDragArrow([320,288])" class="right6 halfbrick"></div><div onclick="manualDragArrow([448,288])" class="right7 halfbrick"></div>
+                    <div onclick="manualDragArrow([128,352])" class="left4 brick"></div><div onclick="manualDragArrow([320,352])" class="right8 halfbrick"></div><div onclick="manualDragArrow([448,352])" class="right9 halfbrick"></div>
+                    <div onclick="manualDragArrow([128,416])" class="left5 brick"></div><div onclick="manualDragArrow([320,416])" class="right10 halfbrick"></div><div onclick="manualDragArrow([448,416])" class="right11 halfbrick"></div>
+                    <div onclick="manualDragArrow([256,480])" class="mobileInteractionBin" style="width: 512px; height: 64px; display: none; pointer-events: all;"></div>
+                </div>
+            </div>
+
+            <div class="moveArrow" style="position: absolute; z-index: 2000; width: 512px; height: 512px; pointer-events: none;"></div>
+            <div class="calculatingBarrier" style="position: absolute; z-index: 1000; width: 512px; height: 512px; left: 0%; top: 0%; display: none;"></div>
+            <div class="calculatingLeftWall" style="position: absolute; z-index: 1000; width: 256px; height: 512px; left: 0px; background-image: url(img/leftBlocker.png); transition: left 0.25s ease-in;">
+                <div style="position: absolute; width: 64px; height: 64px; background-image: url(img/brightLight.png); right: 16px; bottom: 16px;"></div>
+                <div style="position: absolute; width: 64px; height: 64px; background-image: url(img/headphones.png); right: 96px; bottom: 16px;"></div>
+                <div style="position: absolute; width: 64px; height: 64px; background-image: url(img/warning.png); right: 176px; bottom: 16px;"></div>
+            </div>
+            <div class="calculatingRightWall" style="position: absolute; z-index: 1000; width: 256px; height: 512px; right: 0px; background-image: url(img/rightBlocker.png); transition: right 0.25s ease-in;">
+                <div style="position: absolute; width: 64px; height: 64px; background-image: url(img/warningCrush3.png); left: 16px; bottom: 16px;"></div>
+                <div style="position: absolute; width: 64px; height: 64px; background-image: url(img/warningCrush2.png); left: 96px; bottom: 16px;"></div>
+                <div style="position: absolute; width: 64px; height: 64px; background-image: url(img/warningCrush.png); left: 176px; bottom: 16px;"></div>
+                <div style="position: absolute; width: 256px; height: 512px; background-image: url(img/rightScreenMount.png);">
+                    <div style="height: 64px;"></div>
+                    <div class="multiScreen0" style="height: 48px; padding-top: 8px; padding-bottom: 8px;"></div>
+                    <div class="multiScreen1" style="height: 48px; padding-top: 8px; padding-bottom: 8px;"></div>
+                    <div class="multiScreen2" style="height: 48px; padding-top: 8px; padding-bottom: 8px;"></div>
+                    <div class="multiScreen3" style="height: 48px; padding-top: 8px; padding-bottom: 8px;"></div>
+                    <div class="multiScreen4" style="height: 48px; padding-top: 8px; padding-bottom: 8px;"></div>
+                    <div class="multiScreen5" style="height: 48px; padding-top: 8px; padding-bottom: 8px;"></div>
+                </div>
+            </div>
+            <div class="bin" style="position: absolute; z-index: 900; width: 512px; height: 64px; bottom: -65px; background-image: url(img/void.png); transition: bottom 0.25s ease-in;">
+                <div style="width: 512px; height: 64px; background-image: url(img/bin.png);"></div>
+            </div>
+
+            <div class="gameOver" style="position: absolute; z-index: 1002; width: 512px; height: 512px; display: none;">
+                <div style="height: 128px;"></div>
+                <h1 style="text-align: center;">GAME OVER</h1>
+                <div style="margin: auto; width: max-content;">
+                    <button onclick="startRun()">RESTART</button>
+                </div>
+                <div style="margin: auto; width: max-content;">
+                    <button onclick="window.open(window.location.href, '_blank').focus()">Reopen in new tab (mobile mode)</button>
+                </div>
+            </div>
+
+            <div class="title" style="position: absolute; width: 512px; height: 512px; z-index: 1005; display: block;">
+                <div onmouseenter="document.querySelector('.multiScreen2').style.backgroundImage = `url(img/scannerSelect.png)`" onmouseleave="document.querySelector('.multiScreen2').style.backgroundImage = ``" onclick="startRun()" style="position: absolute; width: 256px; height: 64px; right: 0px; bottom: 256px;"></div>
+                <div onmouseenter="document.querySelector('.multiScreen3').style.backgroundImage = `url(img/scannerSelect.png)`" onmouseleave="document.querySelector('.multiScreen3').style.backgroundImage = ``" class="continueHitbox" onclick="if(localStorage.getItem('BRICKEDUPRUNDATA') != null){continueRun()}" style="display: none; position: absolute; width: 256px; height: 64px; right: 0px; top: 256px;"></div>
+                <div onmouseenter="document.querySelector('.multiScreen4').style.backgroundImage = `url(img/scannerSelect.png)`" onmouseleave="document.querySelector('.multiScreen4').style.backgroundImage = ``" class="fullscreenHitbox" onclick="window.open(window.location.href, '_blank').focus()" style="display: none; position: absolute; width: 256px; height: 64px; right: 0px; top: 320px;"></div>
+            </div>
+
+            <div class="UILoad" style="position: absolute; width: 512px; height: 512px; z-index: 2000; background-color: #000000;">
+                <div class="loadingDisp" style="width: 1024px; display: flex; flex-wrap: wrap;"></div>
+            </div>
+
+            <div class="UITutorial" style="pointer-events: none; display: none;">
+                <div style="display: flex; height: 64px; flex-wrap: wrap; position: absolute; z-index: 900;">
+                    <div style="width: 128px; height: 64px; pointer-events: all; background-color: #000000dd;"></div>
+                    <div style="width: 128px; height: 64px;"></div>
+                    <div style="width: 256px; height: 64px; pointer-events: all; background-color: #000000dd;"></div>
+                    <div style="width: 512px; height: 512px; pointer-events: all; background-color: #000000dd;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/gh/PsychoGoldfishNG/NewgroundsIO-JS@8c72515/dist/NewgroundsIO.min.js"></script>
+
+    <script src="data/audio.js"></script>
+    <script src="data/textures.js"></script>
+
+    <script src="lib/utils.js"></script>
+    <script src="lib/text.js"></script>
+    <script src="lib/audio.js"></script>
+    <script src="lib/bgm.js"></script>
+
+    <script src="lib/KBnM.js"></script>
+
+    <script src="lib/load.js"></script>
+
+    <script src="nginit.js"></script>
+
+    <script src="script.js"></script>
+
+    <script>
+        document.querySelector(".inventoryTitleText").innerHTML = renderString("Your Bag", "outline2x")
+        document.querySelector(".inventoryButton").innerHTML = renderString("Shop", "outline2x")
+        document.querySelector(".inventoryButton2").innerHTML = renderString("Info", "outline2x")
+
+        document.querySelector(".shopTitleText").innerHTML = renderString("The Shop", "outline2x")
+        document.querySelector(".shopButton").innerHTML = renderString("Bag", "outline2x")
+
+        document.querySelector(".infoTitleText").innerHTML = renderString("Math Bricks", "outline2x")
+        document.querySelector(".infoButton").innerHTML = renderString("Bag", "outline2x")
+        document.querySelector(".infoRareButton").innerHTML = renderStrings(["Toggle plus","varient"], "outline")
+
+        document.querySelector(".killButton").innerHTML = renderStrings(["Quit your job","(Erase run)"], "outline")
+        document.querySelector(".speedButton").innerHTML = renderStrings(["Toggle faster","Mechanisms"], "outline")
+
+        document.querySelector(".bin").children[0].innerHTML = renderStrings(["","Erase","Brick"])
+
+        if (mobile){
+            document.querySelector(".masterwindow").style.left = "0px"
+            document.querySelector(".masterwindow").style.top = "0px"
+        }
+
+        document.querySelector(".multiScreen0").innerHTML = renderStrings([`${renderDots(30, "-")}`,`${renderDots(30, "=")}`,`${renderDots(30, "-")}`], "screen")
+        document.querySelector(".multiScreen1").innerHTML = renderStrings(["PROGRAM READY","","MATH_BRICKS.BAT"], "screen")
+        document.querySelector(".multiScreen2").innerHTML = renderStrings(["","NEW SHIFT",""], "screen")
+        if (localStorage.getItem("BRICKEDUPRUNDATA") != null){
+            document.querySelector(".multiScreen3").innerHTML = renderStrings(["","CONTINUE SHIFT",""], "screen")
+            document.querySelector(".continueHitbox").style.display = "block"
+        }
+        if (window.location != window.parent.location){
+            document.querySelector(".multiScreen4").innerHTML = renderStrings(["","FULLSCREEN",""], "screen")
+            document.querySelector(".fullscreenHitbox").style.display = "block"
+        }
+        document.querySelector(".multiScreen5").innerHTML = renderStrings([`${renderDots(30, "-")}`,`${renderDots(30, "=")}`,`${renderDots(30, "-")}`], "screen")
+    </script>
+</body>
+</html>
